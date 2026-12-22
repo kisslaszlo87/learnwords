@@ -16,21 +16,25 @@ html,body{margin:0;background:#000;color:#eee;font-family:system-ui,-apple-syste
 .top button{background:none;border:none;color:var(--muted);font-size:22px;padding:2px 8px}
 .bar{height:3px;background:#1a1a1a;margin:0 16px;border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:#3a8a66}
-.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 20px;gap:18px;min-height:0;overflow:hidden}
-#fw{font-weight:600;line-height:1.2;color:#fff;overflow-wrap:anywhere}
-#hu{line-height:1.25;color:#8fd3b0;overflow-wrap:anywhere}
-#hu.hid{color:#333;letter-spacing:6px}
-.sep{height:1px;width:50%;background:var(--line);flex:none}
-.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:10px 14px 8px}
-button{font:inherit;border-radius:14px;border:1px solid #333;background:#151515;color:#ddd;padding:14px 6px;font-size:16px;cursor:pointer}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 20px;gap:20px;min-height:0;overflow:hidden}
+.ln{line-height:1.22;overflow-wrap:anywhere}
+.ln[hidden]{display:none}
+#en{font-weight:600;color:#fff}
+#de{font-weight:500;color:#9cc8ff}
+#hu{color:#8fd3b0}
+#msg{color:#bbb}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 8px}
+button{font:inherit;border-radius:14px;border:1px solid #333;background:#151515;color:#ddd;padding:14px 4px;font-size:15px;cursor:pointer}
 button:focus-visible{outline:2px solid #6cf;outline-offset:2px}
 button:disabled{opacity:.35}
-.big{grid-column:1/4;background:var(--accent);border-color:var(--accentb);color:#fff;font-size:18px;padding:16px}
+.big{grid-column:1/5;font-size:18px;padding:16px}
 .on{background:#5a3a10;border-color:#b07020;color:#ffd08a}
+.big.on{background:var(--accent);border-color:var(--accentb);color:#fff}
 .hint{color:#555;font-size:12px;text-align:center;padding-bottom:8px}
 #toast{position:absolute;left:14px;right:14px;bottom:175px;background:#2b2b2b;color:#eee;padding:8px 12px;border-radius:12px;display:none;justify-content:space-between;align-items:center;font-size:15px;z-index:5}
 #toast button{padding:6px 16px;color:#6cf;font-size:15px}
 #black{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#night{position:fixed;inset:0;background:#000;z-index:60;display:none}
 #settings{padding:16px;max-width:640px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
 h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
@@ -40,8 +44,8 @@ h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;le
 .stats span{font-size:12px;color:#999}
 .pbar{height:6px;background:#1b1b1b;border-radius:3px;margin-top:12px;overflow:hidden}
 .pbar i{display:block;height:100%;background:#3a8a66;width:0}
-.seg{display:flex;gap:8px;margin:6px 0 14px}
-.seg button{flex:1;padding:10px 0}
+.seg{display:flex;gap:6px;margin:6px 0 14px}
+.seg button{flex:1;padding:10px 0;font-size:14px}
 .seg button.sel{background:var(--accent);border-color:var(--accentb);color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row button{flex:1}
@@ -58,14 +62,16 @@ h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;le
     <div class="top"><span id="timer">⏱ –</span><span id="mini"></span><button type="button" id="fsTop" aria-label="Full screen">⛶</button></div>
     <div class="bar"><i id="pbar"></i></div>
     <div class="mid" id="mid">
-      <div id="fw">Choose your CSV file</div>
-      <div class="sep"></div>
-      <div id="hu" class="hid">• • •</div>
+      <div class="ln" id="msg">Choose your CSV file</div>
+      <div class="ln" id="en" hidden></div>
+      <div class="ln" id="de" hidden></div>
+      <div class="ln" id="hu" hidden></div>
     </div>
     <div class="btns">
-      <button type="button" class="big" id="bMeaning">Choose CSV</button>
+      <button type="button" class="big" id="bMeaning" aria-pressed="false">Meaning</button>
       <button type="button" id="bDiff" aria-pressed="false" disabled>☆ Difficult</button>
       <button type="button" id="bLearn" disabled>✓ Learned</button>
+      <button type="button" id="bBack" disabled>‹ Back</button>
       <button type="button" id="bNext" disabled>Next ›</button>
     </div>
     <div class="hint">▼ scroll down for statistics &amp; settings</div>
@@ -73,6 +79,7 @@ h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;le
   <div id="toast" role="status" aria-live="polite"><span>Marked as learned</span><button type="button" id="bUndo">Undo</button></div>
 </div>
 <div id="black" aria-hidden="true"></div>
+<div id="night" aria-hidden="true"></div>
 
 <div id="settings">
   <div class="card"><h3>Progress</h3>
@@ -97,14 +104,15 @@ h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;le
   </div>
   <div class="card"><h3>Settings</h3>
     <div class="lbl">Next word after</div>
-    <div class="seg" id="segInt"><button type="button" data-v="30">30 s</button><button type="button" data-v="60">60 s</button><button type="button" data-v="120">120 s</button></div>
+    <div class="seg" id="segInt"><button type="button" data-v="30">30 s</button><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2 min</button><button type="button" data-v="180">3 min</button><button type="button" data-v="300">5 min</button></div>
     <div class="lbl">Black screen between words</div>
     <div class="seg" id="segBlack"><button type="button" data-v="5">5 s</button><button type="button" data-v="10">10 s</button></div>
     <button type="button" id="bFs" style="width:100%">⛶ Full screen</button>
+    <div class="small" style="margin-top:10px">Night mode: the screen is black from 00:00 to 06:30 (phone time). No words are shown or counted. Tap the black screen to use the app for 10 minutes.</div>
   </div>
   <div class="card small">
-    CSV: UTF-8, semicolon (;) separated. Columns: [optional number] ; foreign ; Hungarian ; Learned ; Difficult ; Views.
-    Learned / Difficult / Views are added automatically if missing. All progress is saved into the CSV file itself.
+    CSV: UTF-8, semicolon (;) separated. Columns: [optional number] ; English ; German ; Hungarian ; Learned ; Difficult ; Views.
+    Learned / Difficult / Views are added automatically if missing. Older two-language files (with the app's header) get an empty German column. All progress is saved into the CSV file itself.
   </div>
 </div>
 
@@ -131,53 +139,71 @@ function esc(v){v=v==null?'':String(v);return /[;"\r\n]/.test(v)?'"'+v.replace(/
 
 (()=>{
 const $=id=>document.getElementById(id);
-const S={header:null,rows:[],off:0,items:[],cur:-1,lastLearned:-1,shown:false,
+const HIST=10; // how many words Back can go
+const S={header:null,rows:[],off:0,items:[],cur:-1,lastLearned:-1,
+  mean:localStorage.getItem('vc_mean')==='1',
+  hist:[],pos:-1,
   handle:null,canWrite:false,fileName:'',
   interval:+(localStorage.getItem('vc_int')||30),black:+(localStorage.getItem('vc_black')||10),
   phase:'idle',deadline:0,session:0};
+if(![30,60,120,180,300].includes(S.interval))S.interval=30;
 const canFS='showOpenFilePicker' in window;
 
 /* ---------- load / structure ---------- */
-const KW=/^(#|no\.?|nr\.?|sz\.?|sorszám|id|foreign|english|angol|german|német|deutsch|hungarian|magyar|learned|difficult|views|word|szó|expression|kifejezés|meaning|jelentés)$/i;
+const KW=/^(#|no\.?|nr\.?|sz\.?|sorszám|id|foreign|english|angol|en|german|német|deutsch|de|hungarian|magyar|hu|learned|difficult|views|word|szó|expression|kifejezés|meaning|jelentés)$/i;
+const isDE=c=>/^(german|német|deutsch|de)$/i.test(c.trim());
+const isHU=c=>/^(hungarian|magyar|hu)$/i.test(c.trim());
 const truthy=v=>/^(1|x|yes|y|true|igen|i)$/i.test(String(v==null?'':v).trim());
 
+function numberOffset(data){
+  const numA=data.filter(r=>/^\s*\d+[.)]?\s*$/.test(r[0]||'')).length;
+  const emptyA=data.filter(r=>(r[0]||'').trim()===''&&r.slice(1).some(c=>c.trim()!=='')).length;
+  return (numA>0&&numA+emptyA>=data.length*0.8)?1:0;
+}
 function load(text){
   text=text.replace(/^\ufeff/,'');
   const rows=parseCSV(text);
   let header=null;
   if(rows.length&&rows[0].some(c=>KW.test(c.trim()))) header=rows.shift();
   const data=rows.filter(r=>r.some(c=>c.trim()!==''));
-  let off=0;
-  const li=header?header.findIndex(c=>/^learned$/i.test(c.trim())):-1;
-  if(li>=2) off=li-2;
-  else{
-    const numA=data.filter(r=>/^\s*\d+[.)]?\s*$/.test(r[0]||'')).length;
-    const emptyA=data.filter(r=>(r[0]||'').trim()===''&&(r[1]||'').trim()!=='').length;
-    if(numA>0&&numA+emptyA>=data.length*0.8) off=1;
-  }
-  const maxLen=Math.max(off+5,header?header.length:0,...rows.map(r=>r.length));
-  if(!header){header=[];if(off)header.push('#');header.push('Foreign','Hungarian');}
+  let off=0,legacy=false;
+  if(header){
+    const li=header.findIndex(c=>/^learned$/i.test(c.trim()));
+    const hasDE=header.some(isDE);
+    if(li>=0){
+      if(hasDE) off=Math.max(0,li-3);
+      else {off=Math.max(0,li-2);legacy=true;}
+    }else{
+      off=numberOffset(data);
+      if(!hasDE&&isHU(header[off+1]||''))legacy=true;
+    }
+  }else off=numberOffset(data);
+  if(legacy){header.splice(off+1,0,'German');rows.forEach(r=>{while(r.length<off+1)r.push('');r.splice(off+1,0,'');});}
+  const maxLen=Math.max(off+6,header?header.length:0,...rows.map(r=>r.length));
+  if(!header){header=[];if(off)header.push('#');}
   while(header.length<maxLen)header.push('');
-  if(!header[off])header[off]='Foreign';
-  if(!header[off+1])header[off+1]='Hungarian';
-  header[off+2]='Learned';header[off+3]='Difficult';header[off+4]='Views';
+  if(off&&!header[0])header[0]='#';
+  if(!header[off])header[off]='English';
+  if(!header[off+1])header[off+1]='German';
+  if(!header[off+2])header[off+2]='Hungarian';
+  header[off+3]='Learned';header[off+4]='Difficult';header[off+5]='Views';
   rows.forEach(r=>{while(r.length<maxLen)r.push('');});
 
   const items=[];
   rows.forEach(r=>{
-    const f=(r[off]||'').trim(),h=(r[off+1]||'').trim();
-    if(!f&&!h)return;
-    const v=(r[off+4]||'').trim();
-    items.push({r,f,h,L:truthy(r[off+2]),D:truthy(r[off+3]),V:/^\d+$/.test(v)?parseInt(v,10):null});
+    const en=(r[off]||'').trim(),de=(r[off+1]||'').trim(),hu=(r[off+2]||'').trim();
+    if(!en&&!de)return;                     // nothing to show with Meaning off -> skip
+    const v=(r[off+5]||'').trim();
+    items.push({r,en,de,hu,L:truthy(r[off+3]),D:truthy(r[off+4]),V:/^\d+$/.test(v)?parseInt(v,10):null});
   });
   // new words start at the current minimum
   const known=items.filter(it=>!it.L&&it.V!==null).map(it=>it.V);
   const mn=known.length?Math.min(...known):0;
   items.forEach(it=>{if(it.V===null)it.V=mn;});
 
-  Object.assign(S,{header,rows,off,items,cur:-1,lastLearned:-1});
+  Object.assign(S,{header,rows,off,items,cur:-1,lastLearned:-1,hist:[],pos:-1});
 }
-function syncRows(){S.items.forEach(it=>{it.r[S.off+2]=it.L?'1':'0';it.r[S.off+3]=it.D?'1':'0';it.r[S.off+4]=String(it.V);});}
+function syncRows(){S.items.forEach(it=>{it.r[S.off+3]=it.L?'1':'0';it.r[S.off+4]=it.D?'1':'0';it.r[S.off+5]=String(it.V);});}
 function toCSV(){syncRows();return '\ufeff'+[S.header].concat(S.rows).map(r=>r.map(esc).join(';')).join('\r\n')+'\r\n';}
 
 /* ---------- selection ---------- */
@@ -192,30 +218,32 @@ function pick(exclude){
 }
 
 /* ---------- display ---------- */
-const fw=$('fw'),hu=$('hu'),mid=$('mid');
-function sizeFor(text,maxF,minF){
-  const base=Math.min(window.innerWidth,window.innerHeight*0.75);
-  const t=Math.min(1,Math.max(0,(text.length-10)/110));
-  return base*(maxF-(maxF-minF)*t);
-}
+const mid=$('mid'),L={msg:$('msg'),en:$('en'),de:$('de'),hu:$('hu')};
+const SCALE={msg:1,en:1,de:0.92,hu:0.88};
 function fit(){
-  const it=S.items[S.cur];
-  let a=sizeFor(fw.textContent,0.12,0.058);
-  let b=S.shown&&it?sizeFor(hu.textContent,0.10,0.05):Math.min(22,a);
-  fw.style.fontSize=a+'px';hu.style.fontSize=b+'px';
-  let guard=0;
-  while(mid.scrollHeight>mid.clientHeight+1&&a>12&&guard++<60){a*=0.94;b*=0.94;fw.style.fontSize=a+'px';hu.style.fontSize=b+'px';}
+  const vis=Object.keys(L).filter(k=>!L[k].hidden);
+  const total=vis.reduce((n,k)=>n+L[k].textContent.length,0);
+  const base=Math.min(window.innerWidth,window.innerHeight*0.75);
+  const t=Math.min(1,Math.max(0,(total-10)/230));
+  let px=base*(0.12-(0.12-0.05)*t);
+  const apply=()=>vis.forEach(k=>L[k].style.fontSize=(px*SCALE[k])+'px');
+  apply();let guard=0;
+  while(mid.scrollHeight>mid.clientHeight+1&&px>11&&guard++<60){px*=0.94;apply();}
 }
+function setLine(k,txt){L[k].textContent=txt||'';L[k].hidden=!txt;}
 function render(){
   const it=S.items[S.cur],has=!!it;
-  if(!S.items.length){fw.textContent=S.handle?'Continue with your CSV file':'Choose your CSV file';}
-  else if(!has){fw.textContent='All words learned 🎉';}
-  else fw.textContent=it.f;
-  if(has&&S.shown){hu.textContent=it.h;hu.className='';}
-  else{hu.textContent='• • •';hu.className='hid';}
-  $('bMeaning').textContent=has?'Meaning':(S.items.length?'—':(S.handle&&!S.canWrite?'Continue with last file':'Choose CSV'));
-  $('bMeaning').disabled=has?S.shown:!!S.items.length;
+  if(has){
+    setLine('msg','');setLine('en',it.en);setLine('de',it.de);setLine('hu',S.mean?it.hu:'');
+  }else{
+    setLine('en','');setLine('de','');setLine('hu','');
+    setLine('msg',!S.items.length?(S.handle?'Continue with your CSV file':'Choose your CSV file'):'All words learned 🎉');
+  }
+  const m=$('bMeaning');
+  if(has||S.items.length){m.textContent=S.mean?'Meaning: ON':'Meaning: OFF';m.className='big'+(S.mean?' on':'');m.setAttribute('aria-pressed',S.mean?'true':'false');}
+  else{m.textContent=S.handle&&!S.canWrite?'Continue with last file':'Choose CSV';m.className='big on';}
   ['bDiff','bLearn','bNext'].forEach(id=>$(id).disabled=!has);
+  $('bBack').disabled=!(S.pos>0);
   const d=$('bDiff');d.textContent=has&&it.D?'★ Difficult':'☆ Difficult';
   d.className=has&&it.D?'on':'';d.setAttribute('aria-pressed',has&&it.D?'true':'false');
   stats();fit();tick();
@@ -235,17 +263,51 @@ function shift(){
 
 /* ---------- flow ---------- */
 function showWord(i,countView){
-  S.cur=i;S.shown=false;
+  S.cur=i;
   if(i>=0&&countView){S.items[i].V++;S.session++;scheduleSave();}
   shift();
   if(i>=0){S.phase='word';S.deadline=Date.now()+S.interval*1000;}else S.phase='idle';
   render();
 }
-function nextWord(){showWord(pick(S.cur),true);}
+function nextWord(){
+  // step forward through history first (after Back), skipping words learned meanwhile
+  while(S.pos<S.hist.length-1){
+    S.pos++;const i=S.hist[S.pos];
+    if(!S.items[i].L){showWord(i,false);return;}
+    S.hist.splice(S.pos,1);S.pos--;
+  }
+  const i=pick(S.cur);
+  if(i>=0){S.hist.push(i);if(S.hist.length>HIST+1)S.hist.shift();S.pos=S.hist.length-1;}
+  showWord(i,true);
+}
+function prevWord(){
+  while(S.pos>0){
+    S.pos--;const i=S.hist[S.pos];
+    if(!S.items[i].L){showWord(i,false);return;}
+    S.hist.splice(S.pos,1);
+  }
+  render();
+}
 function startBlack(){S.phase='black';S.deadline=Date.now()+S.black*1000;$('black').style.display='block';}
 function endBlack(){$('black').style.display='none';nextWord();}
+
+/* night mode: 00:00 - 06:30 phone local time */
+let nightOverride=0;
+function isNight(){const d=new Date();return d.getHours()*60+d.getMinutes()<390;}
+
 function tick(){
   const now=Date.now();
+  const night=isNight()&&now>=nightOverride;
+  if(night&&S.phase!=='night'){
+    S.phase='night';$('black').style.display='none';$('night').style.display='block';
+    $('toast').style.display='none';flushSave();return;
+  }
+  if(S.phase==='night'){
+    if(night)return;
+    $('night').style.display='none';
+    if(S.items.length)nextWord();else{S.phase='idle';render();}
+    return;
+  }
   if(S.phase==='word'){
     const rem=Math.max(0,S.deadline-now);
     if(rem<=0){startBlack();return;}
@@ -258,14 +320,18 @@ function tick(){
 }
 setInterval(tick,250);
 $('black').addEventListener('click',endBlack);
+$('night').addEventListener('click',()=>{nightOverride=Date.now()+10*60*1000;tick();});
 
 /* ---------- buttons ---------- */
 $('bMeaning').addEventListener('click',()=>{
-  if(S.cur>=0){S.shown=true;render();return;}           // reveal only: no timer reset, no view
-  if(S.handle&&!S.items.length)reconnect();else pickFile();
+  if(S.items.length){                       // toggle: no timer reset, no view
+    S.mean=!S.mean;localStorage.setItem('vc_mean',S.mean?'1':'0');render();return;
+  }
+  if(S.handle)reconnect();else pickFile();
 });
 $('bDiff').addEventListener('click',()=>{const it=S.items[S.cur];if(!it)return;it.D=!it.D;scheduleSave();render();});
 $('bNext').addEventListener('click',()=>{nextWord();wake();});
+$('bBack').addEventListener('click',()=>{prevWord();wake();});
 let toastT=null;
 $('bLearn').addEventListener('click',()=>{
   const it=S.items[S.cur];if(!it)return;
@@ -277,7 +343,10 @@ $('bLearn').addEventListener('click',()=>{
 $('bUndo').addEventListener('click',()=>{
   const i=S.lastLearned;if(i<0)return;
   S.items[i].L=false;S.lastLearned=-1;scheduleSave();
-  $('toast').style.display='none';showWord(i,false);
+  $('toast').style.display='none';
+  const p=S.hist.lastIndexOf(i);
+  if(p>=0)S.pos=p;else{S.hist.splice(S.pos,0,i);}
+  showWord(i,false);
 });
 function segInit(id,key,val,apply){
   const g=$(id),bs=g.querySelectorAll('button');
@@ -333,7 +402,7 @@ async function openHandle(h){
   await idbSet('handle',h);
   afterLoad(text);
   if(!S.canWrite)status('⚠ No permission to save into the file.','err');
-  else{dirty=true;await save();}   // writes the added columns / starting views immediately
+  else{dirty=true;await save();}
 }
 async function reconnect(){
   try{await openHandle(S.handle);}
@@ -350,7 +419,9 @@ function afterLoad(text){
   load(text);
   $('fname').textContent=S.fileName+' · '+S.items.length+' words';
   $('bReconnect').style.display='none';
-  S.session=0;nextWord();wake();
+  S.session=0;
+  if(S.phase==='night'){render();return;}
+  nextWord();wake();
 }
 $('bPick').addEventListener('click',pickFile);
 $('bReconnect').addEventListener('click',reconnect);
