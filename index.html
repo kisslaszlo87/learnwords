@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Szókártya</title>
+<style>
+:root{--muted:#8a8a8a;--card:#121212;--line:#262626;--accent:#1f3b5c;--accentb:#2c5785}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#eee;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{height:100vh;height:100dvh;position:relative;overflow:hidden}
+#shift{height:100%;display:flex;flex-direction:column;transition:transform .4s}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px;color:var(--muted);font-size:15px}
+.top button{background:none;border:none;color:var(--muted);font-size:22px;padding:2px 8px}
+.bar{height:3px;background:#1a1a1a;margin:0 16px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#3a8a66}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 20px;gap:18px;min-height:0;overflow:hidden}
+#fw{font-weight:600;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+#hu{line-height:1.25;color:#8fd3b0;overflow-wrap:anywhere}
+#hu.hid{color:#333;letter-spacing:6px}
+.sep{height:1px;width:50%;background:var(--line);flex:none}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:10px 14px 8px}
+button{font:inherit;border-radius:14px;border:1px solid #333;background:#151515;color:#ddd;padding:14px 6px;font-size:16px;cursor:pointer}
+button:focus-visible{outline:2px solid #6cf;outline-offset:2px}
+button:disabled{opacity:.35}
+.big{grid-column:1/4;background:var(--accent);border-color:var(--accentb);color:#fff;font-size:18px;padding:16px}
+.on{background:#5a3a10;border-color:#b07020;color:#ffd08a}
+.hint{color:#555;font-size:12px;text-align:center;padding-bottom:8px}
+#toast{position:absolute;left:14px;right:14px;bottom:175px;background:#2b2b2b;color:#eee;padding:8px 12px;border-radius:12px;display:none;justify-content:space-between;align-items:center;font-size:15px;z-index:5}
+#toast button{padding:6px 16px;color:#6cf;font-size:15px}
+#black{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#settings{padding:16px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:#1b1b1b;border-radius:12px;padding:10px}
+.stats b{display:block;font-size:24px;color:#fff}
+.stats span{font-size:12px;color:#999}
+.pbar{height:6px;background:#1b1b1b;border-radius:3px;margin-top:12px;overflow:hidden}
+.pbar i{display:block;height:100%;background:#3a8a66;width:0}
+.seg{display:flex;gap:8px;margin:6px 0 14px}
+.seg button{flex:1;padding:10px 0}
+.seg button.sel{background:var(--accent);border-color:var(--accentb);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+#fstatus{font-size:13px;color:var(--muted);margin-top:8px;min-height:1em}
+#fstatus.ok{color:#6c6}
+#fstatus.err{color:#f88}
+.lbl{color:#bbb;font-size:15px}
+.small{font-size:12px;color:#777;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shift">
+    <div class="top"><span id="timer">⏱ –</span><span id="mini"></span><button type="button" id="fsTop" aria-label="Full screen">⛶</button></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="mid" id="mid">
+      <div id="fw">Choose your CSV file</div>
+      <div class="sep"></div>
+      <div id="hu" class="hid">• • •</div>
+    </div>
+    <div class="btns">
+      <button type="button" class="big" id="bMeaning">Choose CSV</button>
+      <button type="button" id="bDiff" aria-pressed="false" disabled>☆ Difficult</button>
+      <button type="button" id="bLearn" disabled>✓ Learned</button>
+      <button type="button" id="bNext" disabled>Next ›</button>
+    </div>
+    <div class="hint">▼ scroll down for statistics &amp; settings</div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"><span>Marked as learned</span><button type="button" id="bUndo">Undo</button></div>
+</div>
+<div id="black" aria-hidden="true"></div>
+
+<div id="settings">
+  <div class="card"><h3>Progress</h3>
+    <div class="stats">
+      <div><b id="sLearned">0</b><span>Learned</span></div>
+      <div><b id="sLeft">0</b><span>Left to learn</span></div>
+      <div><b id="sDiff">0</b><span>Difficult (not yet learned)</span></div>
+      <div><b id="sPct">0%</b><span>Done</span></div>
+    </div>
+    <div class="pbar"><i id="sBar"></i></div>
+    <div class="small" style="margin-top:8px">Total words: <span id="sTotal">0</span> · Shown this session: <span id="sSession">0</span></div>
+  </div>
+  <div class="card"><h3>Word file (CSV)</h3>
+    <div class="lbl" id="fname">No file selected</div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="bPick">Choose CSV</button>
+      <button type="button" id="bReconnect" style="display:none">Continue with last file</button>
+    </div>
+    <button type="button" id="bDownload" style="display:none;width:100%;margin-top:8px">⬇ Download updated CSV</button>
+    <input type="file" id="fileInput" accept=".csv,text/csv,text/plain" hidden>
+    <div id="fstatus"></div>
+  </div>
+  <div class="card"><h3>Settings</h3>
+    <div class="lbl">Next word after</div>
+    <div class="seg" id="segInt"><button type="button" data-v="30">30 s</button><button type="button" data-v="60">60 s</button><button type="button" data-v="120">120 s</button></div>
+    <div class="lbl">Black screen between words</div>
+    <div class="seg" id="segBlack"><button type="button" data-v="5">5 s</button><button type="button" data-v="10">10 s</button></div>
+    <button type="button" id="bFs" style="width:100%">⛶ Full screen</button>
+  </div>
+  <div class="card small">
+    CSV: UTF-8, semicolon (;) separated. Columns: [optional number] ; foreign ; Hungarian ; Learned ; Difficult ; Views.
+    Learned / Difficult / Views are added automatically if missing. All progress is saved into the CSV file itself.
+  </div>
+</div>
+
+<script>
+/* ---------- CSV helpers (semicolon only) ---------- */
+function parseCSV(t){
+  const rows=[];let row=[],f='',q=false,i=0;
+  while(i<t.length){
+    const c=t[i];
+    if(q){
+      if(c==='"'){ if(t[i+1]==='"'){f+='"';i+=2;continue;} q=false;i++;continue; }
+      f+=c;i++;continue;
+    }
+    if(c==='"'&&f===''){q=true;i++;continue;}
+    if(c===';'){row.push(f);f='';i++;continue;}
+    if(c==='\r'){i++;continue;}
+    if(c==='\n'){row.push(f);rows.push(row);row=[];f='';i++;continue;}
+    f+=c;i++;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+function esc(v){v=v==null?'':String(v);return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+
+(()=>{
+const $=id=>document.getElementById(id);
+const S={header:null,rows:[],off:0,items:[],cur:-1,lastLearned:-1,shown:false,
+  handle:null,canWrite:false,fileName:'',
+  interval:+(localStorage.getItem('vc_int')||30),black:+(localStorage.getItem('vc_black')||10),
+  phase:'idle',deadline:0,session:0};
+const canFS='showOpenFilePicker' in window;
+
+/* ---------- load / structure ---------- */
+const KW=/^(#|no\.?|nr\.?|sz\.?|sorszám|id|foreign|english|angol|german|német|deutsch|hungarian|magyar|learned|difficult|views|word|szó|expression|kifejezés|meaning|jelentés)$/i;
+const truthy=v=>/^(1|x|yes|y|true|igen|i)$/i.test(String(v==null?'':v).trim());
+
+function load(text){
+  text=text.replace(/^\ufeff/,'');
+  const rows=parseCSV(text);
+  let header=null;
+  if(rows.length&&rows[0].some(c=>KW.test(c.trim()))) header=rows.shift();
+  const data=rows.filter(r=>r.some(c=>c.trim()!==''));
+  let off=0;
+  const li=header?header.findIndex(c=>/^learned$/i.test(c.trim())):-1;
+  if(li>=2) off=li-2;
+  else{
+    const numA=data.filter(r=>/^\s*\d+[.)]?\s*$/.test(r[0]||'')).length;
+    const emptyA=data.filter(r=>(r[0]||'').trim()===''&&(r[1]||'').trim()!=='').length;
+    if(numA>0&&numA+emptyA>=data.length*0.8) off=1;
+  }
+  const maxLen=Math.max(off+5,header?header.length:0,...rows.map(r=>r.length));
+  if(!header){header=[];if(off)header.push('#');header.push('Foreign','Hungarian');}
+  while(header.length<maxLen)header.push('');
+  if(!header[off])header[off]='Foreign';
+  if(!header[off+1])header[off+1]='Hungarian';
+  header[off+2]='Learned';header[off+3]='Difficult';header[off+4]='Views';
+  rows.forEach(r=>{while(r.length<maxLen)r.push('');});
+
+  const items=[];
+  rows.forEach(r=>{
+    const f=(r[off]||'').trim(),h=(r[off+1]||'').trim();
+    if(!f&&!h)return;
+    const v=(r[off+4]||'').trim();
+    items.push({r,f,h,L:truthy(r[off+2]),D:truthy(r[off+3]),V:/^\d+$/.test(v)?parseInt(v,10):null});
+  });
+  // new words start at the current minimum
+  const known=items.filter(it=>!it.L&&it.V!==null).map(it=>it.V);
+  const mn=known.length?Math.min(...known):0;
+  items.forEach(it=>{if(it.V===null)it.V=mn;});
+
+  Object.assign(S,{header,rows,off,items,cur:-1,lastLearned:-1});
+}
+function syncRows(){S.items.forEach(it=>{it.r[S.off+2]=it.L?'1':'0';it.r[S.off+3]=it.D?'1':'0';it.r[S.off+4]=String(it.V);});}
+function toCSV(){syncRows();return '\ufeff'+[S.header].concat(S.rows).map(r=>r.map(esc).join(';')).join('\r\n')+'\r\n';}
+
+/* ---------- selection ---------- */
+function pick(exclude){
+  const el=[];S.items.forEach((it,i)=>{if(!it.L)el.push(i);});
+  if(!el.length)return -1;
+  const cand=el.length>1?el.filter(i=>i!==exclude):el;
+  let best=Infinity,list=[];
+  cand.forEach(i=>{const it=S.items[i],s=it.V/(it.D?2:1);
+    if(s<best-1e-9){best=s;list=[i];}else if(Math.abs(s-best)<1e-9)list.push(i);});
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+/* ---------- display ---------- */
+const fw=$('fw'),hu=$('hu'),mid=$('mid');
+function sizeFor(text,maxF,minF){
+  const base=Math.min(window.innerWidth,window.innerHeight*0.75);
+  const t=Math.min(1,Math.max(0,(text.length-10)/110));
+  return base*(maxF-(maxF-minF)*t);
+}
+function fit(){
+  const it=S.items[S.cur];
+  let a=sizeFor(fw.textContent,0.12,0.058);
+  let b=S.shown&&it?sizeFor(hu.textContent,0.10,0.05):Math.min(22,a);
+  fw.style.fontSize=a+'px';hu.style.fontSize=b+'px';
+  let guard=0;
+  while(mid.scrollHeight>mid.clientHeight+1&&a>12&&guard++<60){a*=0.94;b*=0.94;fw.style.fontSize=a+'px';hu.style.fontSize=b+'px';}
+}
+function render(){
+  const it=S.items[S.cur],has=!!it;
+  if(!S.items.length){fw.textContent=S.handle?'Continue with your CSV file':'Choose your CSV file';}
+  else if(!has){fw.textContent='All words learned 🎉';}
+  else fw.textContent=it.f;
+  if(has&&S.shown){hu.textContent=it.h;hu.className='';}
+  else{hu.textContent='• • •';hu.className='hid';}
+  $('bMeaning').textContent=has?'Meaning':(S.items.length?'—':(S.handle&&!S.canWrite?'Continue with last file':'Choose CSV'));
+  $('bMeaning').disabled=has?S.shown:!!S.items.length;
+  ['bDiff','bLearn','bNext'].forEach(id=>$(id).disabled=!has);
+  const d=$('bDiff');d.textContent=has&&it.D?'★ Difficult':'☆ Difficult';
+  d.className=has&&it.D?'on':'';d.setAttribute('aria-pressed',has&&it.D?'true':'false');
+  stats();fit();tick();
+}
+function stats(){
+  const tot=S.items.length,l=S.items.filter(i=>i.L).length,df=S.items.filter(i=>!i.L&&i.D).length;
+  const pct=tot?(l/tot*100):0;
+  $('sLearned').textContent=l;$('sLeft').textContent=tot-l;$('sDiff').textContent=df;
+  $('sPct').textContent=(Math.round(pct*10)/10)+'%';$('sBar').style.width=pct+'%';
+  $('sTotal').textContent=tot;$('sSession').textContent=S.session;
+  $('mini').textContent=tot?(l+' / '+tot+' learned'):'';
+}
+function shift(){
+  const x=Math.round(Math.random()*16-8),y=Math.round(Math.random()*20-10);
+  $('shift').style.transform='translate('+x+'px,'+y+'px)';
+}
+
+/* ---------- flow ---------- */
+function showWord(i,countView){
+  S.cur=i;S.shown=false;
+  if(i>=0&&countView){S.items[i].V++;S.session++;scheduleSave();}
+  shift();
+  if(i>=0){S.phase='word';S.deadline=Date.now()+S.interval*1000;}else S.phase='idle';
+  render();
+}
+function nextWord(){showWord(pick(S.cur),true);}
+function startBlack(){S.phase='black';S.deadline=Date.now()+S.black*1000;$('black').style.display='block';}
+function endBlack(){$('black').style.display='none';nextWord();}
+function tick(){
+  const now=Date.now();
+  if(S.phase==='word'){
+    const rem=Math.max(0,S.deadline-now);
+    if(rem<=0){startBlack();return;}
+    const s=Math.ceil(rem/1000);
+    $('timer').textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    $('pbar').style.width=(rem/(S.interval*1000)*100)+'%';
+  }else if(S.phase==='black'){
+    if(now>=S.deadline)endBlack();
+  }else{$('timer').textContent='⏱ –';$('pbar').style.width='0%';}
+}
+setInterval(tick,250);
+$('black').addEventListener('click',endBlack);
+
+/* ---------- buttons ---------- */
+$('bMeaning').addEventListener('click',()=>{
+  if(S.cur>=0){S.shown=true;render();return;}           // reveal only: no timer reset, no view
+  if(S.handle&&!S.items.length)reconnect();else pickFile();
+});
+$('bDiff').addEventListener('click',()=>{const it=S.items[S.cur];if(!it)return;it.D=!it.D;scheduleSave();render();});
+$('bNext').addEventListener('click',()=>{nextWord();wake();});
+let toastT=null;
+$('bLearn').addEventListener('click',()=>{
+  const it=S.items[S.cur];if(!it)return;
+  it.L=true;S.lastLearned=S.cur;scheduleSave();
+  $('toast').style.display='flex';clearTimeout(toastT);
+  toastT=setTimeout(()=>{$('toast').style.display='none';},4000);
+  nextWord();
+});
+$('bUndo').addEventListener('click',()=>{
+  const i=S.lastLearned;if(i<0)return;
+  S.items[i].L=false;S.lastLearned=-1;scheduleSave();
+  $('toast').style.display='none';showWord(i,false);
+});
+function segInit(id,key,val,apply){
+  const g=$(id),bs=g.querySelectorAll('button');
+  const mark=v=>bs.forEach(b=>b.classList.toggle('sel',+b.dataset.v===v));
+  mark(val);
+  bs.forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset.v;localStorage.setItem(key,v);apply(v);mark(v);}));
+}
+segInit('segInt','vc_int',S.interval,v=>{S.interval=v;if(S.phase==='word'){S.deadline=Date.now()+v*1000;}});
+segInit('segBlack','vc_black',S.black,v=>{S.black=v;});
+
+/* ---------- full screen + wake lock ---------- */
+let wl=null;
+async function wake(){
+  try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){
+    wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}
+}
+async function fullscreen(){
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen({navigationUI:'hide'});
+  }catch(e){}
+  window.scrollTo(0,0);wake();
+}
+$('bFs').addEventListener('click',fullscreen);$('fsTop').addEventListener('click',fullscreen);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')wake();else flushSave();
+});
+window.addEventListener('resize',()=>fit());
+
+/* ---------- file access ---------- */
+function status(msg,cls){const e=$('fstatus');e.textContent=msg;e.className=cls||'';}
+const hhmm=()=>new Date().toTimeString().slice(0,5);
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('vocabcards',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');
+  tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}catch(e){}}
+async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const tx=db.transaction('kv','readonly');
+  const q=tx.objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}catch(e){return null;}}
+
+async function pickFile(){
+  if(canFS){
+    try{const [h]=await window.showOpenFilePicker({multiple:false});await openHandle(h);}
+    catch(e){if(e.name!=='AbortError')status('Could not open file: '+e.message,'err');}
+  }else $('fileInput').click();
+}
+async function openHandle(h){
+  let p='granted';
+  if(h.queryPermission){p=await h.queryPermission({mode:'readwrite'});
+    if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});}
+  const file=await h.getFile();
+  const text=await file.text();
+  S.handle=h;S.canWrite=(p==='granted');S.fileName=file.name;
+  await idbSet('handle',h);
+  afterLoad(text);
+  if(!S.canWrite)status('⚠ No permission to save into the file.','err');
+  else{dirty=true;await save();}   // writes the added columns / starting views immediately
+}
+async function reconnect(){
+  try{await openHandle(S.handle);}
+  catch(e){status('Could not reopen the last file – please choose it again.','err');S.handle=null;$('bReconnect').style.display='none';render();}
+}
+$('fileInput').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  S.handle=null;S.fileName=f.name;afterLoad(await f.text());
+  $('bDownload').style.display='';
+  status('⚠ This browser cannot save into the file directly. Use “Download updated CSV” to keep your progress.','err');
+  e.target.value='';
+});
+function afterLoad(text){
+  load(text);
+  $('fname').textContent=S.fileName+' · '+S.items.length+' words';
+  $('bReconnect').style.display='none';
+  S.session=0;nextWord();wake();
+}
+$('bPick').addEventListener('click',pickFile);
+$('bReconnect').addEventListener('click',reconnect);
+$('bDownload').addEventListener('click',()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toCSV()],{type:'text/csv;charset=utf-8'}));
+  a.download=S.fileName||'words.csv';document.body.appendChild(a);a.click();a.remove();
+  dirty=false;status('✓ Downloaded '+hhmm(),'ok');
+});
+
+/* ---------- saving ---------- */
+let saveT=null,saving=false,dirty=false;
+function scheduleSave(){dirty=true;clearTimeout(saveT);saveT=setTimeout(save,1500);}
+function flushSave(){clearTimeout(saveT);save();}
+async function save(){
+  if(!dirty||!S.items.length)return;
+  if(!S.handle){if(!canFS)status('⚠ Unsaved changes – tap “Download updated CSV”.','err');return;}
+  if(!S.canWrite)return;
+  if(saving){saveT=setTimeout(save,500);return;}
+  saving=true;dirty=false;
+  try{
+    const w=await S.handle.createWritable();
+    await w.write(new Blob([toCSV()],{type:'text/csv'}));await w.close();
+    status('✓ Saved to file '+hhmm(),'ok');
+  }catch(e){
+    dirty=true;S.canWrite=false;
+    status('⚠ Not saved ('+e.name+'). Tap “Continue with last file” to allow saving again.','err');
+    $('bReconnect').style.display='';
+  }
+  saving=false;
+}
+
+/* ---------- start ---------- */
+(async()=>{
+  const h=canFS?await idbGet('handle'):null;
+  if(h){S.handle=h;$('bReconnect').textContent='Continue with '+h.name;$('bReconnect').style.display='';
+    $('fname').textContent='Last file: '+h.name;}
+  render();
+})();
+})();
+</script>
+</body>
+</html>
